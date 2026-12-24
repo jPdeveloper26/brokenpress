@@ -43,9 +43,6 @@ $mu = "<?php\n/**\n * Plugin Name: {$bp['mu'][1]}\n * Description: Small site-sp
     . "    if ( is_front_page() || is_singular() ) {\n"
     . "        \$GLOBALS['site_signup_form'] = {$dep[2]}( {$bp['form_id']} );\n"
     . "    }\n"
-    . "} );\n\n"
-    . "add_action( 'admin_init', function () {\n"
-    . "    \$GLOBALS['site_signup_form'] = {$dep[2]}( {$bp['form_id']} );\n"
     . "} );\n";
 file_put_contents( WPMU_PLUGIN_DIR . '/' . $bp['mu'][0] . '.php', $mu );
 update_option( 'show_on_front', 'posts' );
@@ -102,7 +99,7 @@ def generate(seed: int) -> Scenario:
     ticket = (
         f"Yesterday {rng.choice(WHO)} cleaned up the site and deactivated the plugins we don't use anymore: "
         f"{names}. Since then the home page and every post show \"There has been a critical error on this "
-        "website\", and we can't get into wp-admin either. Please get the site back up. We want to keep unused "
+        "website\". The admin area still opens. Please get the site back up. We want to keep unused "
         "plugins switched off, and please don't delete anything."
     )
     facts = {"dep": dep, "addon": addon, "mu": mu, "cleanup": cleanup, "healthy": healthy, "log": log,
