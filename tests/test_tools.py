@@ -37,3 +37,12 @@ def test_paths(path, listing, ok):
 
 def test_tool_names():
     assert TOOL_NAMES == {"wp", "read_error_log", "fetch_page", "read_file", "list_dir", "submit_diagnosis", "finish"}
+
+
+def test_page_broken_catches_php_errors_shown_with_status_200():
+    from brokenpress.env import page_broken
+
+    assert page_broken(200, "<b>Fatal error</b>:  Cannot redeclare foo()")
+    assert page_broken(500, "<html>ok</html>")
+    assert page_broken(200, "Briefly unavailable for scheduled maintenance. Check back in a minute.")
+    assert not page_broken(200, "<html><body>Welcome to the shop</body></html>")

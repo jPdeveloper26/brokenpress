@@ -20,6 +20,13 @@ from .tools import TOOL_NAMES, check_path, check_wp_command
 
 MAINTENANCE_TEXT = "Briefly unavailable for scheduled maintenance"
 CRITICAL_TEXT = "There has been a critical error on this website"
+# Some runtimes turn off WordPress's fatal error page and print PHP's own message with a 200 status.
+PHP_ERROR_TEXT = ("Fatal error", "Parse error")
+
+
+def page_broken(status: int, body: str) -> bool:
+    return (status != 200 or MAINTENANCE_TEXT in body or CRITICAL_TEXT in body
+            or any(marker in body for marker in PHP_ERROR_TEXT))
 
 
 @dataclass
@@ -143,9 +150,11 @@ class BrokenPressEnv:
             res = self.site.list_dir(clean)
             return res.text() if res.ok else f"Could not list {clean or 'the site root'}."
         if action.tool == "submit_diagnosis":
-            cause = str(args.get("cause", ""))
-            if cause not in CAUSES:
-                return f"Unknown cause {cause!r}. Choose one of: {', '.join(CAUSES)}."
+            cause = args.get("cause", "")
+            if not isinstance(cause, str) or cause not in CAUSES:
+                return ("`cause` must be exactly one of these strings: " + ", ".join(CAUSES) + ". Put your "
+                        "explanation in the separate `summary` argument, for example "
+                        '{"cause": "<one of the strings above>", "summary": "What was wrong and what you changed."}')
             ep.diagnosis = {"cause": cause, "summary": str(args.get("summary", ""))[:1000]}
             return "Diagnosis recorded."
         ep.done = True  # finish
@@ -167,7 +176,7 @@ class BrokenPressEnv:
                            "detail": "" if ok else res.text(300)})
         if "front_page" in sc.site_checks:
             page = self.site.fetch("/", self._host(sc))
-            ok = page.status == 200 and MAINTENANCE_TEXT not in page.body and CRITICAL_TEXT not in page.body
+            ok = not page_broken(page.status, page.body)
             checks.append({"name": "Front page loads for visitors", "kind": "fixed", "passed": ok,
                            "detail": f"HTTP {page.status}"})
         return checks
