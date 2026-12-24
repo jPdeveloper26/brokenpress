@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "brokenpress"
+version = "0.1.0"
+description = "Broken WordPress sites on demand: a multi-turn environment for training and evaluating AI agents on diagnosis and repair."
+readme = "README.md"
+license = "GPL-2.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Juan Mojica" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+brokenpress = "brokenpress.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/brokenpress"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Embedded PHP and customer tickets read better unwrapped.
+"src/brokenpress/families/*" = ["E501"]
+"src/brokenpress/php.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

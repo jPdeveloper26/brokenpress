@@ -1,0 +1,7 @@
+Backend: docker (wp-bench-grader:dev), Windows 11 + Docker Desktop, 2026-12-24
+
+> brokenpress check --seeds 0-1
+60/60 expectations met across 6 families and seeds 0-1.
+
+> $env:BROKENPRESS_SITE="docker"; python -m pytest -q
+58 passed in 179.82s (0:02:59)
