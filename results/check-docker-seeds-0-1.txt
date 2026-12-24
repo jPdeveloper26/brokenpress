@@ -5,3 +5,8 @@ Backend: docker (wp-bench-grader:dev), Windows 11 + Docker Desktop, 2026-12-24
 
 > $env:BROKENPRESS_SITE="docker"; python -m pytest -q
 58 passed in 179.82s (0:02:59)
+
+Later the same day, after adding mu_plugin_fatal and missed_schedule:
+
+> brokenpress check --family mu_plugin_fatal --family missed_schedule --seeds 0-1
+20/20 expectations met across 2 families and seeds 0-1.
