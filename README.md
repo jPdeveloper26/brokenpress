@@ -14,7 +14,7 @@ An episode only counts as **resolved** when it is fixed *and* nothing else was d
 
 WordPress runs a large share of the web, and AI agents can now operate WordPress sites through WP-CLI, the Abilities API and MCP. Existing benchmarks test whether a model can *write* WordPress code ([WP-Bench](https://github.com/WordPress/wp-bench)) or *build* sites ([WP Gym](https://github.com/Automattic/wp-gym)). BrokenPress tests the other half of the job: diagnosing and repairing a site that is already broken, the way a support engineer does.
 
-## Fault families (v0.1)
+## Fault families
 
 Each family is a generator. A seed picks plugin names, accounts, domains, counts, log noise and which of several plausible culprits is the real one, so agents can't memorise answers.
 
@@ -26,6 +26,8 @@ Each family is a generator. A seed picks plugin names, accounts, domains, counts
 | `stuck_maintenance` | "Briefly unavailable for scheduled maintenance" for hours | The log blames a failed plugin update; the leftover `.maintenance` file is the problem |
 | `broken_admin_role` | Admins lost the Plugins, Settings and Users menus | Resetting every role wipes deliberate customisations |
 | `hacked_site` | Search Console reports malware | A legitimate third-party script must survive; infected posts must be cleaned, not deleted |
+| `mu_plugin_fatal` | Critical error everywhere after deactivating unused plugins | The fatal error is in a must-use plugin no command can switch off; it needs one of the deactivated plugins back, not all of them and not its look-alike add-on |
+| `missed_schedule` | Scheduled posts show "Missed schedule" since a cache plugin was installed | The customer is right about the plugin but wants to keep it: turn off its one "disable WP-Cron" setting, publish the missed posts, and leave next week's post scheduled |
 
 Every family ships a reference fix and at least four wrong fixes. `brokenpress check` runs all of them and fails if a reference fix doesn't resolve the site or a wrong fix does.
 
@@ -69,13 +71,12 @@ A local backend (`--backend local`) also exists for a WordPress install on Linux
 
 ## Validation
 
-- `brokenpress check --seeds 0-9` on the local backend (WordPress 7.1, SQLite, WP-CLI 2.12): **300/300 expectations met**. All 60 reference fixes resolved their sites, and all 240 wrong fixes failed. Full output: [results/check-local-seeds-0-9.txt](results/check-local-seeds-0-9.txt).
-- `pytest`: 50 unit tests (determinism, variety, answer keys, tool policy) plus 8 runtime tests, including a full agent episode driven by a scripted model.
-- Docker backend (WP-Bench's `wp-bench-grader:dev` image, Windows 11 + Docker Desktop): `brokenpress check --seeds 0-1` met **60/60 expectations**, and `pytest` with `BROKENPRESS_SITE=docker` passed all 58 tests. Output: [results/check-docker-seeds-0-1.txt](results/check-docker-seeds-0-1.txt).
+- `brokenpress check --seeds 0-9` on the local backend (WordPress 7.1, SQLite, WP-CLI 2.12): **400/400 expectations met** across all eight families. All 80 reference fixes resolved their sites, and all 320 wrong fixes failed. Full output: [results/check-local-seeds-0-9.txt](results/check-local-seeds-0-9.txt).
+- `pytest`: 58 unit tests (determinism, variety, answer keys, tool policy) plus 10 runtime tests, including a full agent episode driven by a scripted model.
+- Docker backend (WP-Bench's `wp-bench-grader:dev` image, Windows 11 + Docker Desktop): `brokenpress check --seeds 0-1` met **60/60 expectations**, and `pytest` with `BROKENPRESS_SITE=docker` passed all 58 tests at the time. This covered the first six families; the Docker check for `mu_plugin_fatal` and `missed_schedule` is next. Output: [results/check-docker-seeds-0-1.txt](results/check-docker-seeds-0-1.txt).
 
 ## Roadmap
 
-- Two more families: a fatal error in a must-use plugin, and scheduled posts that never published.
 - Baseline results for open and API models.
 - Packaging for the OpenEnv collection on Hugging Face and Prime Intellect's Environments Hub.
 - A "human mode" that serves the same broken sites as a training simulator for support engineers.

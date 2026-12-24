@@ -137,9 +137,10 @@ class LocalSite(Site):
     def _ensure_server(self) -> None:
         if self._server and self._server.poll() is None:
             return
+        # Opcache off: resets rewrite plugin files faster than its timestamp check notices.
         self._port = _free_port()
         self._server = subprocess.Popen(
-            ["php", "-S", f"127.0.0.1:{self._port}", "-t", self.root],
+            ["php", "-d", "opcache.enable=0", "-S", f"127.0.0.1:{self._port}", "-t", self.root],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         for _ in range(50):
@@ -232,7 +233,8 @@ class DockerSite(Site):
                         "cp -a wp-content/database wp-content/plugins /tmp/bp-clean/")
         if not snap.ok:
             raise RuntimeError(f"could not snapshot the container: {snap.text()}")
-        self._docker(["exec", "-d", self.name, "php", "-S", "127.0.0.1:8080", "-t", self.root])
+        self._docker(["exec", "-d", self.name, "php", "-d", "opcache.enable=0",
+                      "-S", "127.0.0.1:8080", "-t", self.root])
         self._started = True
 
     def wp(self, args: list[str], skip_plugins: bool = False, stdin: str | None = None,

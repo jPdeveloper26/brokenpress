@@ -9,11 +9,21 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from ..scenario import Scenario
-from . import broken_admin_role, hacked_site, plugin_conflict, spam_signups, stuck_maintenance, url_mismatch
+from . import (
+    broken_admin_role,
+    hacked_site,
+    missed_schedule,
+    mu_plugin_fatal,
+    plugin_conflict,
+    spam_signups,
+    stuck_maintenance,
+    url_mismatch,
+)
 
 FAMILIES: dict[str, Callable[[int], Scenario]] = {
     module.NAME: module.generate
-    for module in (plugin_conflict, spam_signups, url_mismatch, stuck_maintenance, broken_admin_role, hacked_site)
+    for module in (plugin_conflict, spam_signups, url_mismatch, stuck_maintenance, broken_admin_role, hacked_site,
+                   mu_plugin_fatal, missed_schedule)
 }
 
 
