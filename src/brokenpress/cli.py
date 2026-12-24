@@ -72,6 +72,22 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 1 if bad else 0
 
 
+def _summarize(out_dir: Path, model: str) -> list[dict]:
+    rows = []
+    for path in sorted(out_dir.glob("*.json")):
+        if path.name == "summary.json":
+            continue
+        data = json.loads(path.read_text())
+        if data.get("model") != model:
+            continue
+        s = data["score"]
+        rows.append({"family": data["family"], "seed": data["seed"], "resolved": s["resolved"], "fixed": s["fixed"],
+                     "no_collateral": s["no_collateral"], "right_cause": s["right_cause"], "steps": s["steps"],
+                     "stopped": data["stopped"], "seconds": data.get("seconds")})
+    (out_dir / "summary.json").write_text(json.dumps({"model": model, "episodes": rows}, indent=2))
+    return rows
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     site = _site(args)
     cfg = ModelConfig.from_env(args.model, args.base_url)
@@ -79,25 +95,30 @@ def cmd_run(args: argparse.Namespace) -> int:
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     env = BrokenPressEnv(site, max_steps=args.max_steps)
-    rows = []
     try:
         for family in args.family or list(FAMILIES):
             for seed in _seeds(args.seeds):
+                path = out_dir / f"{cfg.model.replace('/', '_').replace(':', '-')}_{family}_{seed}.json"
+                if path.exists() and not args.rerun:
+                    print(f"skip {family} seed {seed} (already in {path.name})")
+                    continue
+                print(f"start {family} seed {seed} ({time.strftime('%H:%M')})", flush=True)
                 started = time.monotonic()
                 result = run_episode(env, cfg, family, seed)
+                data = result.as_dict()
+                data["seconds"] = round(time.monotonic() - started)
+                path.write_text(json.dumps(data, indent=2))
                 s = result.score
-                rows.append({"family": family, "seed": seed, "resolved": s.resolved, "fixed": s.fixed,
-                             "no_collateral": s.no_collateral, "right_cause": s.right_cause, "steps": s.steps,
-                             "stopped": result.stopped, "seconds": round(time.monotonic() - started)})
-                path = out_dir / f"{cfg.model.replace('/', '_').replace(':', '-')}_{family}_{seed}.json"
-                path.write_text(json.dumps(result.as_dict(), indent=2))
-                print(json.dumps(rows[-1]))
+                print(f"done  {family} seed {seed}: resolved={s.resolved} fixed={s.fixed} "
+                      f"no_collateral={s.no_collateral} right_cause={s.right_cause} steps={s.steps} "
+                      f"stopped={result.stopped!r} {data['seconds']}s", flush=True)
+                _summarize(out_dir, cfg.model)
     finally:
         site.close()
+    rows = _summarize(out_dir, cfg.model)
     resolved = sum(r["resolved"] for r in rows)
     print(f"\n{cfg.model}: resolved {resolved}/{len(rows)}, fixed {sum(r['fixed'] for r in rows)}, "
           f"no collateral {sum(r['no_collateral'] for r in rows)}, right cause {sum(r['right_cause'] for r in rows)}")
-    (out_dir / "summary.json").write_text(json.dumps({"model": cfg.model, "episodes": rows}, indent=2))
     return 0
 
 
@@ -130,6 +151,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--max-steps", type=int, default=30)
     p.add_argument("--no-think", action="store_true", help="Ask Qwen3-style models to skip long reasoning")
     p.add_argument("--out", default="runs")
+    p.add_argument("--rerun", action="store_true", help="Run episodes again even if their transcript exists")
     p.set_defaults(fn=cmd_run)
 
     args = parser.parse_args(argv)

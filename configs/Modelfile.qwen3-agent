@@ -1,0 +1,5 @@
+FROM qwen3:8b
+# Multi-turn episodes keep every tool result in the conversation, so they
+# need more context than Ollama's default. Lower to 8192 if RAM is short.
+PARAMETER num_ctx 16384
+PARAMETER temperature 0
