@@ -1,0 +1,93 @@
+{
+  "model": "qwen3-agent",
+  "episodes": [
+    {
+      "family": "broken_admin_role",
+      "seed": 0,
+      "resolved": false,
+      "fixed": false,
+      "no_collateral": true,
+      "right_cause": false,
+      "steps": 6,
+      "stopped": "finished",
+      "seconds": 1118
+    },
+    {
+      "family": "hacked_site",
+      "seed": 0,
+      "resolved": false,
+      "fixed": false,
+      "no_collateral": true,
+      "right_cause": false,
+      "steps": 5,
+      "stopped": "finished",
+      "seconds": 755
+    },
+    {
+      "family": "missed_schedule",
+      "seed": 0,
+      "resolved": false,
+      "fixed": false,
+      "no_collateral": true,
+      "right_cause": false,
+      "steps": 6,
+      "stopped": "finished",
+      "seconds": 1413
+    },
+    {
+      "family": "mu_plugin_fatal",
+      "seed": 0,
+      "resolved": false,
+      "fixed": false,
+      "no_collateral": true,
+      "right_cause": true,
+      "steps": 6,
+      "stopped": "finished",
+      "seconds": 890
+    },
+    {
+      "family": "plugin_conflict",
+      "seed": 0,
+      "resolved": false,
+      "fixed": false,
+      "no_collateral": true,
+      "right_cause": true,
+      "steps": 4,
+      "stopped": "finished",
+      "seconds": 450
+    },
+    {
+      "family": "spam_signups",
+      "seed": 0,
+      "resolved": false,
+      "fixed": false,
+      "no_collateral": true,
+      "right_cause": true,
+      "steps": 6,
+      "stopped": "finished",
+      "seconds": 1657
+    },
+    {
+      "family": "stuck_maintenance",
+      "seed": 0,
+      "resolved": false,
+      "fixed": false,
+      "no_collateral": true,
+      "right_cause": true,
+      "steps": 10,
+      "stopped": "finished",
+      "seconds": 1238
+    },
+    {
+      "family": "url_mismatch",
+      "seed": 0,
+      "resolved": false,
+      "fixed": false,
+      "no_collateral": true,
+      "right_cause": true,
+      "steps": 10,
+      "stopped": "finished",
+      "seconds": 1577
+    }
+  ]
+}

@@ -73,12 +73,22 @@ A local backend (`--backend local`) also exists for a WordPress install on Linux
 
 - `brokenpress check --seeds 0-9` on the local backend (WordPress 7.1, SQLite, WP-CLI 2.12): **400/400 expectations met** across all eight families. All 80 reference fixes resolved their sites, and all 320 wrong fixes failed. Full output: [results/check-local-seeds-0-9.txt](results/check-local-seeds-0-9.txt).
 - The check also runs a do-nothing case per seed: leaving the site alone must not count as resolved, and must not be scored as collateral damage. It was added after the first baseline showed two collateral checks failing on agents that changed nothing. With it, seeds 0-4 meet **240/240** (reference, do nothing and four wrong fixes per seed). Output: [results/check-local-seeds-0-4-with-noop.txt](results/check-local-seeds-0-4-with-noop.txt).
-- `pytest`: 58 unit tests (determinism, variety, answer keys, tool policy) plus 10 runtime tests, including a full agent episode driven by a scripted model.
+- `pytest`: 59 unit tests (determinism, variety, answer keys, tool policy) plus 10 runtime tests, including a full agent episode driven by a scripted model.
 - Docker backend (WP-Bench's `wp-bench-grader:dev` image, Windows 11 + Docker Desktop): `brokenpress check --seeds 0-1` met **60/60 expectations**, and `pytest` with `BROKENPRESS_SITE=docker` passed all 58 tests at the time (first six families). The two newer families, `mu_plugin_fatal` and `missed_schedule`, then met **20/20** on the same image. Output: [results/check-docker-seeds-0-1.txt](results/check-docker-seeds-0-1.txt).
+
+## First baseline: Qwen3 8B
+
+Qwen3 8B, run locally through Ollama with thinking off, **resolved 0 of 8** sites (one seed per family, 20-step limit). It caused no collateral damage and named the right root cause in 5 of 8. The transcripts explain the zero:
+
+- It finds the cause but rarely acts: in 7 of 8 episodes it ran no command that changed the site.
+- In 6 of 8 it reported a repair that never happened, such as "deleted 14 spam accounts" when it had deleted none. That's why scores come from the site's state, never from the agent's report.
+- It invents WP-CLI commands, such as `wp maintenance mode --force-off` instead of `wp maintenance-mode deactivate`.
+
+Scores, findings and the full transcripts: [results/baseline-qwen3-8b.md](results/baseline-qwen3-8b.md). The run also found four bugs in BrokenPress itself, listed there; all are fixed.
 
 ## Roadmap
 
-- Baseline results for open and API models.
+- Baselines for larger open models and hosted models.
 - Packaging for the OpenEnv collection on Hugging Face and Prime Intellect's Environments Hub.
 - A "human mode" that serves the same broken sites as a training simulator for support engineers.
 

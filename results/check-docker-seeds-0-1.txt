@@ -10,3 +10,9 @@ Later the same day, after adding mu_plugin_fatal and missed_schedule:
 
 > brokenpress check --family mu_plugin_fatal --family missed_schedule --seeds 0-1
 20/20 expectations met across 2 families and seeds 0-1.
+
+2026-12-26, after fixing the hacked_site and mu_plugin_fatal collateral checks and adding the
+do-nothing case:
+
+> brokenpress check --family hacked_site --family mu_plugin_fatal --seeds 0-1
+24/24 expectations met across 2 families and seeds 0-1.
