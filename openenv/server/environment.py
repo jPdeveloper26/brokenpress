@@ -9,6 +9,8 @@ check, is in the final observation.
 """
 
 import os
+import shutil
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
@@ -37,7 +39,13 @@ class BrokenPressEnvironment(Environment):
     SUPPORTS_CONCURRENT_SESSIONS: bool = False
 
     def __init__(self) -> None:
-        self._site = LocalSite(root=os.getenv("BROKENPRESS_ROOT", "/var/www/html"),
+        root = os.getenv("BROKENPRESS_ROOT", "/var/www/html")
+        pristine = os.getenv("BROKENPRESS_PRISTINE")
+        # Sandboxes run the container read-only with only /tmp writable, so the working site is a
+        # copy of the pristine install made at startup.
+        if pristine and not (Path(root) / "wp-load.php").exists():
+            shutil.copytree(pristine, root, symlinks=True, dirs_exist_ok=True)
+        self._site = LocalSite(root=root,
                                snapshot=os.getenv("BROKENPRESS_SNAPSHOT", "/tmp/brokenpress-clean"))
         self._env = BrokenPressEnv(self._site, max_steps=int(os.getenv("BROKENPRESS_MAX_STEPS", "30")))
         self._state = State(episode_id=str(uuid4()), step_count=0)

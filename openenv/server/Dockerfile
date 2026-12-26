@@ -30,17 +30,23 @@ ARG WORDPRESS_VERSION=7.1
 ARG SQLITE_INTEGRATION_VERSION=3.0.2
 ARG SQLITE_INTEGRATION_SHA256=a7c506b95283e90544aa9dcf0096cb5a5eea4afd7d690ae350940a50654c8bfd
 
+# The image is built read-only friendly: the pristine site and its snapshot live under /opt, and
+# the server copies the site to /tmp/site at startup, because sandboxes (and the OpenEnv
+# validator) run containers as an unprivileged user with only /tmp writable.
 ENV WP_CLI_ALLOW_ROOT=1 \
-    BROKENPRESS_ROOT=/var/www/html \
-    BROKENPRESS_SNAPSHOT=/opt/brokenpress-clean
+    BROKENPRESS_PRISTINE=/opt/wordpress \
+    BROKENPRESS_ROOT=/tmp/site \
+    BROKENPRESS_SNAPSHOT=/opt/brokenpress-clean \
+    HOME=/tmp \
+    WP_CLI_CACHE_DIR=/tmp/.wp-cli/cache
 
 RUN curl -fsSL "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar" \
         -o /usr/local/bin/wp && \
     chmod +x /usr/local/bin/wp
 
-WORKDIR /var/www/html
+WORKDIR /opt/wordpress
 
-RUN php -d memory_limit=512M /usr/local/bin/wp core download --version=${WORDPRESS_VERSION} --path=/var/www/html
+RUN php -d memory_limit=512M /usr/local/bin/wp core download --version=${WORDPRESS_VERSION} --path=/opt/wordpress
 
 # The official MySQL-to-SQLite drop-in, pinned by checksum, so no database server is needed.
 RUN curl -fsSL "https://github.com/WordPress/sqlite-database-integration/releases/download/v${SQLITE_INTEGRATION_VERSION}/plugin-sqlite-database-integration.zip" \
@@ -63,9 +69,9 @@ RUN ln -s /app/.venv /app/env/.venv
 ENV PATH="/app/.venv/bin:$PATH"
 WORKDIR /app/env
 
-# Record the clean site that every reset returns to. Hugging Face runs Spaces as user 1000.
-RUN brokenpress --backend local --root /var/www/html --snapshot /opt/brokenpress-clean snapshot && \
-    chown -R 1000:1000 /var/www/html /opt/brokenpress-clean
+# Record the clean site that every reset returns to, and let any user read it.
+RUN brokenpress --backend local --root /opt/wordpress --snapshot /opt/brokenpress-clean snapshot && \
+    chmod -R a+rX /opt/wordpress /opt/brokenpress-clean
 
 ENV PYTHONPATH="/app/env"
 
