@@ -104,7 +104,13 @@ def cmd_run(args: argparse.Namespace) -> int:
                     continue
                 print(f"start {family} seed {seed} ({time.strftime('%H:%M')})", flush=True)
                 started = time.monotonic()
-                result = run_episode(env, cfg, family, seed)
+                try:
+                    result = run_episode(env, cfg, family, seed)
+                except RuntimeError as error:
+                    # A broken container or model server: skip this episode (nothing is saved, so
+                    # running the same command again retries it) and carry on with the rest.
+                    print(f"error {family} seed {seed}: {error}; skipped, run again to retry", flush=True)
+                    continue
                 data = result.as_dict()
                 data["seconds"] = round(time.monotonic() - started)
                 path.write_text(json.dumps(data, indent=2))

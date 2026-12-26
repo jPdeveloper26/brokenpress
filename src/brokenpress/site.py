@@ -245,7 +245,16 @@ class DockerSite(Site):
             cmd.append("--skip-plugins")
         return self._docker(cmd, stdin=stdin, timeout=timeout)
 
+    def _alive(self) -> bool:
+        res = self._docker(["inspect", "-f", "{{.State.Running}}", self.name], timeout=30)
+        return res.ok and res.stdout.strip() == "true"
+
     def reset(self) -> None:
+        # Docker Desktop restarts or sleep can remove the container between episodes (it runs
+        # with --rm). Start a fresh one instead of failing the whole run.
+        if self._started and not self._alive():
+            self._started = False
+            self.name = f"brokenpress-{uuid.uuid4().hex[:8]}"
         self.start()
         res = self._sh(
             "cd /var/www/html && rm -rf wp-content/database wp-content/plugins wp-content/mu-plugins "
