@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openenv-brokenpress"
+version = "0.1.0"
+description = "BrokenPress for OpenEnv: broken WordPress sites for training and evaluating AI agents"
+requires-python = ">=3.10"
+license = "GPL-2.0-or-later"
+dependencies = [
+    "openenv>=1.2",
+    "brokenpress @ git+https://github.com/jPdeveloper26/brokenpress.git@main",
+    "uvicorn>=0.30",
+]
+
+[project.scripts]
+server = "brokenpress_env.server.app:main"
+
+[tool.setuptools]
+include-package-data = true
+packages = ["brokenpress_env", "brokenpress_env.server"]
+package-dir = { "brokenpress_env" = ".", "brokenpress_env.server" = "server" }

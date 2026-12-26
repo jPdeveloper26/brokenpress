@@ -89,7 +89,7 @@ Scores, findings and the full transcripts: [results/baseline-qwen3-8b.md](result
 ## Roadmap
 
 - Baselines for larger open models and hosted models.
-- Packaging for the OpenEnv collection on Hugging Face and Prime Intellect's Environments Hub.
+- OpenEnv packaging is in [openenv/](openenv/) (passes `openenv validate` against a running server); next, publishing it as a Hugging Face Space and on Prime Intellect's Environments Hub.
 - A "human mode" that serves the same broken sites as a training simulator for support engineers.
 
 ## How this was built
