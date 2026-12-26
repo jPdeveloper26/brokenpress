@@ -89,7 +89,7 @@ Scores, findings and the full transcripts: [results/baseline-qwen3-8b.md](result
 ## Roadmap
 
 - Baselines for larger open models and hosted models.
-- OpenEnv packaging is in [openenv/](openenv/). It passes `openenv validate` with the validator's sandboxed container run (read-only filesystem, no network, unprivileged user), and the image is published as `ghcr.io/jpdeveloper26/brokenpress-env`. Next: listing it on Prime Intellect's Environments Hub.
+- OpenEnv packaging is in [openenv/](openenv/). It passes `openenv validate` with the validator's sandboxed container run (read-only filesystem, unprivileged user, all Linux capabilities dropped), and the image is published as `ghcr.io/jpdeveloper26/brokenpress-env`. Next: listing it on Prime Intellect's Environments Hub.
 - A "human mode" that serves the same broken sites as a training simulator for support engineers.
 
 ## How this was built
