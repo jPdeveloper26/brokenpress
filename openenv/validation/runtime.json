@@ -1,10 +1,32 @@
 {
   "plan_schema_version": "1",
-  "reset": {"episode_id": "brokenpress-smoke", "seed": 6},
+  "reset": {
+    "episode_id": "brokenpress-smoke",
+    "seed": 6
+  },
   "actions": [
-    {"tool": "read_file", "args": {"path": ".maintenance"}},
-    {"tool": "wp", "args": {"command": "maintenance-mode deactivate"}},
-    {"tool": "submit_diagnosis", "args": {"cause": "stuck_maintenance", "summary": "A .maintenance file left by an interrupted update kept the site in maintenance mode; deactivated it."}},
-    {"tool": "finish", "args": {}}
+    {
+      "tool": "fetch_page",
+      "args": {
+        "path": "/"
+      }
+    },
+    {
+      "tool": "wp",
+      "args": {
+        "command": "maintenance-mode deactivate"
+      }
+    },
+    {
+      "tool": "submit_diagnosis",
+      "args": {
+        "cause": "stuck_maintenance",
+        "summary": "A .maintenance file left by an interrupted update kept the site in maintenance mode; deactivated it."
+      }
+    },
+    {
+      "tool": "finish",
+      "args": {}
+    }
   ]
 }

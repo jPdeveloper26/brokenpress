@@ -38,6 +38,8 @@ with BrokenPressEnv(base_url="https://<space-url>").sync() as env:
 
 **Episodes:** at most 30 steps (set `BROKENPRESS_MAX_STEPS` to change it). One WordPress install runs inside the container, so each server handles one episode at a time; run more containers for parallel rollouts.
 
+**Determinism:** the same seed builds the same site, ticket and fault. Clock values are the one exception: error log times and the timestamp in a leftover `.maintenance` file are set relative to the moment of reset, because WordPress compares them with the current time. The replay plan in `validation/runtime.json` avoids reading them.
+
 ## Run it locally
 
 ```bash
