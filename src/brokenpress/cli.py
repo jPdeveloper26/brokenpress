@@ -112,6 +112,14 @@ def cmd_run(args: argparse.Namespace) -> int:
                     print(f"error {family} seed {seed}: {error}; skipped, run again to retry", flush=True)
                     continue
                 data = result.as_dict()
+                broken = [c for c in data["score"]["checks"] if c["name"] == "verifier ran" and not c["passed"]]
+                lost = any("No such container" in str(t.get("observation", "")) for t in data["transcript"])
+                if broken or lost:
+                    # The site itself failed (for example Docker restarted mid-episode), so this run
+                    # says nothing about the model. Don't save it; the next run retries it.
+                    print(f"error {family} seed {seed}: the site failed during the episode; not saved, "
+                          "run again to retry", flush=True)
+                    continue
                 data["seconds"] = round(time.monotonic() - started)
                 path.write_text(json.dumps(data, indent=2))
                 s = result.score

@@ -72,6 +72,7 @@ A local backend (`--backend local`) also exists for a WordPress install on Linux
 ## Validation
 
 - `brokenpress check --seeds 0-9` on the local backend (WordPress 7.1, SQLite, WP-CLI 2.12): **400/400 expectations met** across all eight families. All 80 reference fixes resolved their sites, and all 320 wrong fixes failed. Full output: [results/check-local-seeds-0-9.txt](results/check-local-seeds-0-9.txt).
+- The check also runs a do-nothing case per seed: leaving the site alone must not count as resolved, and must not be scored as collateral damage. It was added after the first baseline showed two collateral checks failing on agents that changed nothing. With it, seeds 0-4 meet **240/240** (reference, do nothing and four wrong fixes per seed). Output: [results/check-local-seeds-0-4-with-noop.txt](results/check-local-seeds-0-4-with-noop.txt).
 - `pytest`: 58 unit tests (determinism, variety, answer keys, tool policy) plus 10 runtime tests, including a full agent episode driven by a scripted model.
 - Docker backend (WP-Bench's `wp-bench-grader:dev` image, Windows 11 + Docker Desktop): `brokenpress check --seeds 0-1` met **60/60 expectations**, and `pytest` with `BROKENPRESS_SITE=docker` passed all 58 tests at the time (first six families). The two newer families, `mu_plugin_fatal` and `missed_schedule`, then met **20/20** on the same image. Output: [results/check-docker-seeds-0-1.txt](results/check-docker-seeds-0-1.txt).
 

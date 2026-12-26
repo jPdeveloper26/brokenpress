@@ -1,4 +1,10 @@
-"""Family soundness: the reference fix must resolve every seed, and every wrong fix must not."""
+"""Family soundness, per seed.
+
+- The reference fix must resolve the site.
+- Every wrong fix must not.
+- Doing nothing must not resolve it, and must not be scored as collateral damage: an agent that
+  changes nothing has broken nothing else.
+"""
 
 from __future__ import annotations
 
@@ -23,7 +29,8 @@ class CheckResult:
         return self.resolved == self.expected_resolved
 
 
-def _run(env: BrokenPressEnv, family: str, seed: int, actions: list[Action]) -> tuple[bool, list[str], list[str]]:
+def _run(env: BrokenPressEnv, family: str, seed: int, actions: list[Action],
+         ) -> tuple[bool, list[str], list[str], list[str]]:
     env.reset(family, seed)
     errors = []
     for action in actions:
@@ -31,20 +38,28 @@ def _run(env: BrokenPressEnv, family: str, seed: int, actions: list[Action]) -> 
         if action.tool == "wp" and not obs.startswith("exit code 0"):
             errors.append(f"{action.args.get('command')}: {obs[:200]}")
     score = env.score()
-    failed = [c["name"] + (f" ({c['detail']})" if c.get("detail") else "") for c in score.checks if not c["passed"]]
-    return score.resolved, failed, errors
+    def label(c: dict) -> str:
+        return c["name"] + (f" ({c['detail']})" if c.get("detail") else "")
+
+    failed = [label(c) for c in score.checks if not c["passed"]]
+    collateral = [label(c) for c in score.checks if not c["passed"] and c.get("kind") == "collateral"]
+    return score.resolved, failed, errors, collateral
 
 
 def check_family(env: BrokenPressEnv, family: str, seeds: range) -> list[CheckResult]:
     results = []
     for seed in seeds:
         scenario = generate(family, seed)
-        resolved, failed, errors = _run(env, family, seed, scenario.reference)
+        resolved, failed, errors, _ = _run(env, family, seed, scenario.reference)
         if errors:
             failed = failed + [f"reference command failed: {e}" for e in errors]
         results.append(CheckResult(family, seed, "reference", True, resolved and not errors, failed))
+        resolved, failed, _, collateral = _run(env, family, seed, [])
+        # Counted as "resolved" (a failure) if doing nothing passes or is blamed for collateral damage.
+        results.append(CheckResult(family, seed, "do nothing (no collateral expected)", False,
+                                   resolved or bool(collateral), collateral or failed))
         for name, actions in scenario.wrong.items():
-            resolved, failed, _ = _run(env, family, seed, actions)
+            resolved, failed, _, _ = _run(env, family, seed, actions)
             results.append(CheckResult(family, seed, name, False, resolved, failed))
     return results
 

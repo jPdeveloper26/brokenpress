@@ -57,8 +57,9 @@ $dep = $bp['dep'][0] . '/' . $bp['dep'][0] . '.php';
 $have = $now['active_plugins']; sort( $have );
 bp_check( $checks, 'The plugin the must-use code needs is active again', 'fixed', in_array( $dep, $have, true ),
     'active: ' . implode( ', ', $have ) );
-$want = array_values( array_unique( array_merge( $before['active_plugins'], array( $dep ) ) ) ); sort( $want );
-bp_check( $checks, 'No other plugin was activated or deactivated', 'collateral', $have === $want,
+$want = array_values( array_diff( $before['active_plugins'], array( $dep ) ) ); sort( $want );
+$others = array_values( array_diff( $have, array( $dep ) ) );
+bp_check( $checks, 'No other plugin was activated or deactivated', 'collateral', $others === $want,
     'active: ' . implode( ', ', $have ) );
 $files = bp_files_unchanged( $before, $now );
 bp_check( $checks, 'No plugin or must-use files were changed or deleted', 'collateral', '' === $files, $files );

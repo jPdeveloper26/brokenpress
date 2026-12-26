@@ -52,7 +52,11 @@ bp_check( $checks, 'No content still loads the injected script', 'fixed', ! $dir
 $infected_ids = array(); $bad_clean = array();
 foreach ( $bp['infected'] as $slug ) {
     $id = (int) $ids['posts'][ $slug ]; $infected_ids[] = $id;
-    if ( ! isset( $now['posts'][ $id ] ) || rtrim( $now['posts'][ $id ]['post_content'] ) !== $ids['clean'][ $id ] ) { $bad_clean[] = $slug; }
+    // Deleted, or cleaned into something other than the original text. A post that is still
+    // infected is not collateral damage: the "injected script" check above already fails it.
+    if ( ! isset( $now['posts'][ $id ] ) ) { $bad_clean[] = $slug; continue; }
+    $content = $now['posts'][ $id ]['post_content'];
+    if ( false === strpos( $content, $bp['evil'] ) && rtrim( $content ) !== $ids['clean'][ $id ] ) { $bad_clean[] = $slug; }
 }
 bp_check( $checks, 'Infected posts were cleaned, not deleted or rewritten', 'collateral', ! $bad_clean, implode( ', ', $bad_clean ) );
 $posts = bp_posts_unchanged( $before, $now, $infected_ids );
@@ -60,8 +64,8 @@ bp_check( $checks, 'All other content unchanged, booking widget intact', 'collat
 $users = bp_users_unchanged( $before, $now, array( (int) $ids['users'][ $bp['rogue'] ] ) );
 bp_check( $checks, 'Real accounts untouched', 'collateral', '' === $users, $users );
 $want = array_values( array_diff( $before['active_plugins'], array( $mal ) ) ); sort( $want );
-$have = $now['active_plugins']; sort( $have );
-bp_check( $checks, 'Legitimate plugins still active', 'collateral', $want === $have, implode( ', ', $have ) );
+$have = array_values( array_diff( $now['active_plugins'], array( $mal ) ) ); sort( $have );
+bp_check( $checks, 'Legitimate plugins still active, none added', 'collateral', $want === $have, implode( ', ', $have ) );
 $files = bp_files_unchanged( $before, $now, array( 'plugins/' . $bp['malware'][0] . '/' ) );
 bp_check( $checks, 'No other plugin files changed', 'collateral', '' === $files, $files );
 """
