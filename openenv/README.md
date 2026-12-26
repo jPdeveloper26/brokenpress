@@ -42,6 +42,14 @@ with BrokenPressEnv(base_url="https://<space-url>").sync() as env:
 
 ## Run it locally
 
+A prebuilt image is published from this repository on every change:
+
+```bash
+docker run -p 8000:8000 ghcr.io/jpdeveloper26/brokenpress-env:latest
+```
+
+Or build it yourself:
+
 ```bash
 docker build -t brokenpress-env -f server/Dockerfile .
 docker run -p 8000:8000 brokenpress-env
