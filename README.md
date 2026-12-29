@@ -1,5 +1,7 @@
 # BrokenPress
 
+[![Tests](https://github.com/jPdeveloper26/brokenpress/actions/workflows/tests.yml/badge.svg)](https://github.com/jPdeveloper26/brokenpress/actions/workflows/tests.yml)
+
 Broken WordPress sites on demand, for training and evaluating AI agents on real support work.
 
 BrokenPress generates a broken site, hands an agent nothing but the customer's support ticket and a set of tools, and lets it investigate and repair the site over many steps. Then it scores three things:
